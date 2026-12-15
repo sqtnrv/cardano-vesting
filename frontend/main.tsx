@@ -1,9 +1,15 @@
+/// <reference types="vite/client" />
+import logo from "./logo.svg";
+import Horizon from "./Horizon";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Buffer } from "buffer";
 import {
   Wallet,
-  Layers,
+  ShieldCheck,
+  Check,
+  History,
+  Code2,
   LockKeyhole,
   RefreshCw,
   ArrowUpRight,
@@ -23,7 +29,69 @@ function date(ms: number) {
     .toISOString()
     .slice(0, 16);
 }
+const proof = [
+  {
+    name: "Claimed",
+    detail: "After release",
+    lock: "0b36f9040eeae83d412904d542651056d14481f291bbc99525bb116e0b5b3fab",
+    spend: "a00c335dacbe078c9c165b81a8239b91e69cf26db6c49ed83ff4271748252a00",
+  },
+  {
+    name: "Cancelled",
+    detail: "Before release",
+    lock: "1984e612316e901f824847ae61a1a3430ab1a969dae4244551fdb73d898a0ac0",
+    spend: "a3d96258f8515cdbe948e19fb0a3766f1129377f8196a80ba2f8a8a89ec06c53",
+  },
+];
+function Evidence() {
+  return (
+    <article className="proof">
+      <h2>
+        <History />
+        Preprod activity <span className="tag">Lace demo</span>
+      </h2>
+      {proof.map((item) => (
+        <div className="record" key={item.name}>
+          <div className="outcome">
+            <i>
+              <Check />
+            </i>
+            <div>
+              <b>{item.name}</b>
+              <small>{item.detail}</small>
+            </div>
+          </div>
+          <b>5 tADA</b>
+          <div className="links">
+            {[item.lock, item.spend].map((id, n) => (
+              <a key={id} href={explorer + id} target="_blank" rel="noreferrer">
+                {n === 0
+                  ? "Lock"
+                  : item.name === "Claimed"
+                    ? "Claim"
+                    : "Cancel"}
+                <ArrowUpRight />
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </article>
+  );
+}
+function duration(ms: number) {
+  const seconds = Math.ceil(ms / 1000);
+  return [
+    Math.floor(seconds / 86400) + "d",
+    (Math.floor(seconds / 3600) % 24) + "h",
+    (Math.floor(seconds / 60) % 60) + "m",
+    (seconds % 60) + "s",
+  ]
+    .join(" ")
+    .replace(/^(0. )+/, "");
+}
 function App() {
+  const [preset, select] = useState(60);
   const [session, set] = useState<Session>(),
     [rows, show] = useState<Row[]>([]),
     [now, tick] = useState(Date.now()),
@@ -36,8 +104,15 @@ function App() {
     [hash, H] = useState(""),
     [loaded, L] = useState(false);
   useEffect(() => {
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") O(undefined);
+    };
+    window.addEventListener("keydown", close);
     const i = setInterval(() => tick(Date.now()), 1000);
-    return () => clearInterval(i);
+    return () => {
+      clearInterval(i);
+      window.removeEventListener("keydown", close);
+    };
   }, []);
   async function run(label: string, fn: () => Promise<void>) {
     B(label);
@@ -46,9 +121,11 @@ function App() {
       await fn();
     } catch (e: any) {
       E(
-        e?.info ||
-          e?.message ||
-          "Request failed. Check your wallet and network.",
+        String(e?.message ?? e?.info).includes("Extension context invalidated")
+          ? "Wallet session expired. Reload this tab and reconnect your wallet."
+          : e?.info ||
+              e?.message ||
+              "Request failed. Check your wallet and network.",
       );
     } finally {
       B("");
@@ -84,9 +161,18 @@ function App() {
       <header>
         <nav>
           <strong>
-            <Layers size={28} />
+            <img src={logo} alt="" width="34" />
             Cardano Vesting
           </strong>
+          <a
+            className="source"
+            href="https://github.com/sqtnrv/cardano-vesting"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Code2 />
+            Source code
+          </a>
           <span className="badge">Preprod</span>
           <button
             disabled={!!busy}
@@ -99,9 +185,12 @@ function App() {
       </header>
       <main>
         <section className="hero">
-          <div> CARDANO &nbsp; / &nbsp; TESTNET</div>
-          <h1>Vesting dashboard</h1>Lock test ADA for a beneficiary to claim
-          after release.
+          <Horizon />
+          <div className="intro">
+            <div className="eyebrow">CARDANO &nbsp; / &nbsp; TESTNET</div>
+            <h1>Vesting dashboard</h1>
+            <p>Lock test ADA until a date you choose.</p>
+          </div>
         </section>
         {busy && <aside role="status">{busy}</aside>}
         {error && <aside role="alert">{error}</aside>}
@@ -138,7 +227,7 @@ function App() {
           >
             <h2>
               <LockKeyhole />
-              New lock
+              Create a lock
             </h2>
             <label>Amount</label>
             <div className="field">
@@ -175,116 +264,130 @@ function App() {
               required
               type="datetime-local"
               value={release}
-              onChange={(e) => R(e.target.value)}
+              onChange={(e) => {
+                select(0);
+                R(e.target.value);
+              }}
             />
             <div className="quick">
               {[5, 60, 1440, 10080].map((m, i) => (
                 <button
                   type="button"
                   key={m}
-                  onClick={() => R(date(Date.now() + m * 60000))}
+                  aria-pressed={preset === m}
+                  onClick={() => {
+                    select(m);
+                    R(date(Date.now() + m * 60000));
+                  }}
                 >
                   {["5 min", "1 hour", "1 day", "1 week"][i]}
                 </button>
               ))}
             </div>
             <small>
-              Local time · Claims open 60 seconds after release in this app.
+              Local time · This app waits 60s after release to claim.
             </small>
             <button className="full" disabled={!!busy}>
               {session ? "Review lock" : "Connect wallet to lock"}{" "}
               <ArrowUpRight />
             </button>
           </form>
-          <article>
-            <h2>
-              <Clock3 />
-              My locks{" "}
-              {session && (
-                <button
-                  className="link"
-                  disabled={!!busy}
-                  onClick={() => run("Refreshing…", () => refresh(session))}
-                >
-                  <RefreshCw />
-                  Refresh
-                </button>
+          <div className="right">
+            <article className="mine">
+              <h2>
+                <Clock3 />
+                My locks{" "}
+                {session && (
+                  <button
+                    className="link"
+                    disabled={!!busy}
+                    onClick={() => run("Refreshing…", () => refresh(session))}
+                  >
+                    <RefreshCw />
+                    Refresh
+                  </button>
+                )}
+              </h2>
+              {!rows.length ? (
+                <div className="empty">
+                  <i>
+                    <Hourglass size={39} />
+                  </i>
+                  <h3>
+                    {!session
+                      ? "Connect to see your locks"
+                      : loaded
+                        ? "No active locks"
+                        : "Awaiting refresh"}
+                  </h3>
+                  <p>
+                    {!session
+                      ? "Manage the locks you create or claim as a beneficiary."
+                      : loaded
+                        ? "No unspent locks for this payment key."
+                        : "Refresh after confirmation to see updated locks."}
+                  </p>
+                </div>
+              ) : (
+                rows.map((r) => {
+                  const id = r.utxo.input.txHash,
+                    ms = r.releaseTime - now,
+                    action = ms > 0 ? "cancel" : "claim",
+                    allowed =
+                      session &&
+                      (ms > 0
+                        ? r.owner === session.owner
+                        : ms < -60000 && r.beneficiary === session.owner);
+                  return (
+                    <section
+                      className="row"
+                      key={id + r.utxo.input.outputIndex}
+                    >
+                      <b>{r.amount} tADA</b> ·{" "}
+                      <a target="_blank" rel="noreferrer" href={explorer + id}>
+                        {short(id)} ↗
+                      </a>
+                      <p>
+                        {new Date(r.releaseTime).toLocaleString()}
+                        <br />
+                        {ms > 0
+                          ? duration(ms) + " until release"
+                          : ms >= -60000
+                            ? "Claim buffer · " +
+                              Math.ceil((60000 + ms) / 1000) +
+                              "s"
+                            : "Released"}
+                      </p>
+                      <small>Beneficiary {short(r.beneficiary)}</small>
+                      {allowed && (
+                        <button
+                          disabled={!!busy}
+                          onClick={() =>
+                            submit(
+                              action +
+                                " " +
+                                r.amount +
+                                " tADA from " +
+                                short(id) +
+                                "?",
+                              () => session!.spend(r, action),
+                            )
+                          }
+                        >
+                          {action === "claim" ? "Claim" : "Cancel"}
+                        </button>
+                      )}
+                    </section>
+                  );
+                })
               )}
-            </h2>
-            {!rows.length ? (
-              <div className="empty">
-                <i>
-                  <Hourglass size={39} />
-                </i>
-                <h3>
-                  {!session
-                    ? "Wallet disconnected"
-                    : loaded
-                      ? "No active locks"
-                      : "Awaiting refresh"}
-                </h3>
-                <p>
-                  {!session
-                    ? "Connect a Preprod wallet to see locks you created or can claim."
-                    : loaded
-                      ? "No unspent locks for this payment key."
-                      : "Refresh after confirmation to see updated locks."}
-                </p>
-              </div>
-            ) : (
-              rows.map((r) => {
-                const id = r.utxo.input.txHash,
-                  ms = r.releaseTime - now,
-                  action = ms > 0 ? "cancel" : "claim",
-                  allowed =
-                    session &&
-                    (ms > 0
-                      ? r.owner === session.owner
-                      : ms < -60000 && r.beneficiary === session.owner);
-                return (
-                  <section className="row" key={id + r.utxo.input.outputIndex}>
-                    <b>{r.amount} tADA</b> ·{" "}
-                    <a target="_blank" rel="noreferrer" href={explorer + id}>
-                      {short(id)} ↗
-                    </a>
-                    <p>
-                      {new Date(r.releaseTime).toLocaleString()}
-                      <br />
-                      {ms > 0
-                        ? Math.ceil(ms / 1000) + "s until release"
-                        : ms >= -60000
-                          ? "Claim buffer · " +
-                            Math.ceil((60000 + ms) / 1000) +
-                            "s"
-                          : "Released"}
-                    </p>
-                    <small>Beneficiary {short(r.beneficiary)}</small>
-                    {allowed && (
-                      <button
-                        disabled={!!busy}
-                        onClick={() =>
-                          submit(
-                            action +
-                              " " +
-                              r.amount +
-                              " tADA from " +
-                              short(id) +
-                              "?",
-                            () => session!.spend(r, action),
-                          )
-                        }
-                      >
-                        {action === "claim" ? "Claim" : "Cancel"}
-                      </button>
-                    )}
-                  </section>
-                );
-              })
-            )}
-          </article>
+            </article>
+            <Evidence />
+          </div>
         </div>
         <footer>
-          Cardano Preprod · Test funds only · Never share your recovery phrase.
+          <ShieldCheck />
+          Test funds only · Never share your recovery phrase.
         </footer>
       </main>
       {options && (

@@ -2,6 +2,8 @@
 
 A personal Preprod project built with Aiken v1.1.24, MeshJS 2.0.1 and React. The owner can cancel before release. From release onward the beneficiary can claim. Test funds only. Unaudited.
 
+![Cardano Vesting dashboard with a lock form and two completed Preprod examples](docs/dashboard.jpg)
+
 ## Vesting dashboard
 
 Use Node 24 or 25 and just. Run these commands from the repository root.
