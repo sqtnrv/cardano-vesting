@@ -1,0 +1,34 @@
+# Build artifacts
+/target/
+build/
+dist/
+# Generated code (e.g. blueprint bundled into the off-chain library)
+*.generated.ts
+
+# Dependencies
+node_modules/
+
+# Environment
+.env.local
+off-chain/.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local secrets and generated outputs
+.env.*
+!.env.example
+*.skey
+*.pem
+/blueprint/plutus.json
+/on-chain/plutus.json
+/devnet/.yaci-devnet.log
+
+.env

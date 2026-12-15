@@ -1,0 +1,26 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "predev": "node bundle.mjs",
+    "prebuild": "node bundle.mjs",
+    "test": "node bundle.mjs && tsc"
+  },
+  "dependencies": {
+    "@meshsdk/core": "2.0.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "buffer": "^6.0.3",
+    "lucide-react": "^1.91.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vite-plugin-node-polyfills": "0.28.0",
+    "vite-plugin-wasm": "^3.6.0"
+  }
+}
