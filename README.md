@@ -40,3 +40,4 @@ Both tests used the same wallet for owner and beneficiary. Each locked 5 tADA.
 | Cancel (before release) | [d89e1aad…88197e](https://preprod.cardanoscan.io/transaction/d89e1aad6a5c63033a394f67c9498f76018a82e9e0b5a998558b90f8ed88197e) |
 
 Script address (preprod): `addr_test1wzjjw5gm90wgrplh2rrws2cczzkv3gc7mg7rqtctpnqpgrqryfuqx`
+<!-- automated daily marker: 2026-12-17 -->
