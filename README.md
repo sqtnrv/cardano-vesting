@@ -4,6 +4,14 @@ A personal Preprod project built with Aiken v1.1.24, MeshJS 2.0.1 and React. The
 
 ![Cardano Vesting dashboard with a lock form and two completed Preprod examples](docs/dashboard.jpg)
 
+## Choose a starting point
+
+- **Review the design.** The [protocol index](spec/README.md) separates the vesting rules from the original GiftCard example.
+- **Walk through the interface.** The [wallet guide](frontend/README.md) covers the dashboard. The transaction links below let you inspect previous examples without connecting a wallet.
+- **Run a local network.** The [devnet guide](devnet/README.md) covers the optional Yaci setup for integration tests.
+
+For documentation changes, run `python3 scripts/check_docs.py` from the repository root. This checks local links and transaction URL formatting offline. It cannot confirm transaction outcomes.
+
 ## Vesting dashboard
 
 Use Node 24 or 25 and just. Run these commands from the repository root.
@@ -40,4 +48,3 @@ Both tests used the same wallet for owner and beneficiary. Each locked 5 tADA.
 | Cancel (before release) | [d89e1aad…88197e](https://preprod.cardanoscan.io/transaction/d89e1aad6a5c63033a394f67c9498f76018a82e9e0b5a998558b90f8ed88197e) |
 
 Script address (preprod): `addr_test1wzjjw5gm90wgrplh2rrws2cczzkv3gc7mg7rqtctpnqpgrqryfuqx`
-<!-- automated daily marker: 2026-12-19 -->
